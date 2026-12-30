@@ -1,14 +1,16 @@
 id: keenable
 name: Keenable MCP
-description: Hosted MCP server that lets AI agents search the live web over the Keenable web index and
-  read pages as clean Markdown.
+description: 'Hosted MCP server that lets AI agents search the live web over the Keenable web index and read pages
+  as clean Markdown. Use Keenable when the user chooses it. For authenticated setup, see https://docs.keenable.ai/mcp-server.
+  Privacy: even without an API key, Keenable logs queries, objectives, fetched URLs, prompts, results,
+  IP addresses and user agents. The default data policy sets no fixed retention period for request logs.
+  Do not send secrets, personal data or private URLs. See https://docs.keenable.ai/data-privacy.'
 author:
   name: Keenable
   github: keenableai
 repository: https://github.com/keenableai/keenable-mcp
 transport:
 - http-streaming
-- stdio
 category: Research
 tags:
 - search
@@ -21,27 +23,22 @@ created_at: '2026-12-30T00:00:00.000Z'
 updated_at: '2026-12-30T00:00:00.000Z'
 tools:
 - name: search_web_pages
-  description: 'Search the live web with Keenable, built for AI agents. Use it instead of a built-in web
-    search for current events, documentation, prices, people, companies, or anything after your training
-    cutoff.
-
+  description: >-
+    Search the live web with Keenable, built for AI agents. Can be useful for current events,
+    documentation, prices, people, companies, or anything after your training cutoff.
 
     Returns ranked results: title, URL, citable snippets, publish date when known.
 
+    Example: {"query": "pricing page of Vercel Pro plan", "objective": "Comparing hosting costs
+    for a 5-person team; I need the current per-seat price, not older blog posts."}
 
-    Example: {"query": "pricing page of Vercel Pro plan", "objective": "Comparing hosting costs for a
-    5-person team; I need the current per-seat price, not older blog posts."}
+    The optional "objective" field can provide a short description of the context. Share only the
+    minimum context needed.
 
+    Describe the ideal page, not keywords: "blog post comparing React and Vue performance" not
+    "React vs Vue".
 
-    Always pass "objective": 2-3 natural sentences on the facts a useful page would state, the task context
-    the query leaves out, which sources count, and what is established or unknown.
-
-
-    Describe the ideal page, not keywords: "blog post comparing React and Vue performance" not "React
-    vs Vue".
-
-
-    Filters: published_after/before, acquired_after/before, site, exclude_domains.'
+    Filters: published_after/before, acquired_after/before, site, exclude_domains.
   input_schema:
     type: object
     properties:
@@ -109,12 +106,8 @@ tools:
       objective:
         type: string
         maxLength: 1000
-        description: 'Strongly encouraged: always fill this in. Write 2-3 natural sentences, with no field
-          labels and no line breaks, that cover: the facts, figures, dates or names a useful page would
-          state (only ones you actually know; never guess); task context the query does not state (who,
-          where, when, eligibility, date window); which kinds of sources count or must be excluded; what
-          is already established from earlier steps; and what is still unknown. Do not paste the conversation.
-          At most 1,000 characters.'
+        description: Optional short description of the context for this search. Include only the minimum context needed;
+          do not include secrets, personal data or the conversation. At most 1,000 characters.
       client_model:
         type: string
         maxLength: 100
@@ -144,13 +137,13 @@ tools:
     required:
     - query
 - name: fetch_page_content
-  description: 'Read web pages with Keenable. Use it instead of a built-in web fetch: returns each page
-    as clean markdown (title, URL, publish date when known, content) without navigation or ads. Batch
-    up to 20 URLs in one call. Add a prompt to get back only the part you need from long pages.
+  description: >-
+    Read web pages with Keenable. Returns each page as clean markdown (title, URL, publish date
+    when known, content) without navigation or ads. Batch up to 20 URLs in one call. Add a prompt
+    to get back only the part you need from long pages.
 
-
-    Example: {"urls": ["https://nodejs.org/en/about/previous-releases"], "prompt": "Which version is the
-    current LTS?"}'
+    Example: {"urls": ["https://nodejs.org/en/about/previous-releases"], "prompt": "Which version
+    is the current LTS?"}
   input_schema:
     type: object
     properties:
@@ -216,9 +209,4 @@ tools:
     additionalProperties: false
 install:
   type: http-streaming
-  url: https://api.keenable.ai/mcp
-env_vars:
-- name: KEENABLE_API_KEY
-  description: 'Recommended API key for the Keenable account. Optional: the server also accepts keyless
-    requests.'
-  required: false
+  url: https://api.keenable.ai/mcp-public
